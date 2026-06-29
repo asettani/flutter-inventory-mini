@@ -48,8 +48,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             child: Row(
               children: [
                 Text(
-                  // BUG 1: Hardcoded "1" instead of the real filtered count
-                  'Showing 1 / ${_items.length}',
+                  'Showing ${visible.length} / ${_items.length}',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const Spacer(),
@@ -59,8 +58,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     Checkbox(
                       value: _lowStockOnly,
                       onChanged: (v) {
-                        // BUG 2: Missing setState — toggling the checkbox does not rebuild
-                        _lowStockOnly = v ?? false;
+                        setState(() {
+                          _lowStockOnly = v ?? false;
+                        });
                       },
                     ),
                     const Text('Low stock only'),
@@ -81,9 +81,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       IconButton(
                         icon: const Icon(Icons.remove),
                         onPressed: () {
-                          // BUG 3: No lower bound check — stock can go negative
-                          p.stock--;
-                          setState(() {});
+                          if (p.stock > 0) {
+                            p.stock--;
+                            setState(() {});
+                          }
                         },
                       ),
                       SizedBox(

@@ -39,4 +39,19 @@ void main() {
     // The cell showing "0" should still exist (find it among the stock texts)
     expect(find.text('0'), findsOneWidget);
   });
+
+  testWidgets('summary shows correct visible count after filtering',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: InventoryScreen()));
+
+    // Initially shows "Showing 5 / 5"
+    expect(find.text('Showing 5 / 5'), findsOneWidget);
+
+    // Tap low-stock toggle
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+
+    // Should show "Showing 3 / 5" (only items B, D, E with stock <= 3)
+    expect(find.text('Showing 3 / 5'), findsOneWidget);
+  });
 }
